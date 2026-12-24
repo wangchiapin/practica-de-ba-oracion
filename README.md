@@ -141,3 +141,8 @@ iPhone 版 Chrome 上，頁面可以捲動時，往下捲之後有時回不到�
 - **sentences-tk.json：** 跟 `sentences.json` 一起由 `tools/make_sentences.py` 產生，每句多了逐詞「繁|簡|拼音|注音」，給老師中心的學習單用；遊戲本身不讀它。遊戲句子有變時要重新執行 `python3 tools/make_sentences.py`（測試會檢查是否過期）。
 
 - **積木組句（blocks.json）：** 老師中心「積木組句」分頁的選項資料。`tools/make_blocks.py` 產生：中文詞與讀音取自遊戲現有的「放置」句子（GoodTeacher），西英文與「哪些物品能放哪裡」手寫在 `tools/blocks_data.py`，產生時會實際用 `sceneP` 畫過每個組合（畫不出來就失敗）。自訂句子的 `bl:'人物.物品.地點'`（例 `mom.milk.fridge`）讓遊戲現場畫圖，當成有圖的自訂句；壞配方當沒有圖。新增物品／地點要同時改 `blocks_data.py` 並重新執行 `python3 tools/make_blocks.py`（測試會檢查）。只有把，被先不做。
+
+## 分享成績按鈕
+- 結果畫面有「分享成績」鈕（0 分不顯示）。
+- 手機開系統分享選單；裝置不支援時，改成複製一句成績和遊戲連結。
+- 分享出去的連結帶 `?ref=share`，從這個連結進來的人，遊玩紀錄會帶記號。
