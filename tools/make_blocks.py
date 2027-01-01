@@ -1,4 +1,4 @@
-# 產生 blocks.json（老師中心「積木組句」用）：人物／物品／地點的中文詞與讀音，取自遊戲現有的「放置」句子
+# 產生 blocks.json（華師工具箱「積木組句」用）：人物／物品／地點的中文詞與讀音，取自遊戲現有的「放置」句子
 # （讀音照 GoodTeacher），西英文與合理組合來自 tools/blocks_data.py。並實際把每一個組合畫一次，畫不出來就失敗。
 # 用法：python3 tools/make_blocks.py          → 重新產生 blocks.json
 #       python3 tools/make_blocks.py --check  → 只檢查是否過期（過期或有組合畫不出來就回傳 1）

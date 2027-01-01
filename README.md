@@ -53,7 +53,7 @@ Las estrellas son solo una medida de progreso: no bloquean nada. Al final hay un
 - Es un solo archivo: `index.html`. Funciona en GitHub Pages sin compilar nada.
 - Los tres niveles están abiertos desde el principio (no hay desbloqueo).
 - **Ranking compartido (Firebase Firestore):** ya está conectado al proyecto `memorma-24dab` (compartido con Memorama y Ordena el Armario), con inicio de sesión anónimo; los puntajes se guardan en la colección `baLeaderboard` (mejor puntaje de cada uno de los tres niveles, suma total, 10 mejores). La configuración está en `FIREBASE_CONFIG` de `index.html`; si no se puede conectar, el ranking solo se guarda en el dispositivo. Desde 2026-10-21 también se registran visitas, inicios y partidas terminadas (`visits` y `plays` del mismo proyecto; GA no cambia).
-- **Modo clase (hecho; abrir/cerrar lo decide el interruptor del Centro de profesores):** si el enlace lleva `?class=` + código de clase (el profesor lo genera en el «Centro de profesores»), el resultado de cada nivel se envía al profesor: se guarda en `class_scores` del proyecto central `subscription-48d3c` (una entrada por alumno y por nivel, solo la mejor puntuación). El juego no tiene interruptor propio: todo lo decide el interruptor de mantenimiento del Centro de profesores (`portalStatus/center-ba`; sin documento = en mantenimiento, `off:false` = abierto). En mantenimiento, los enlaces de clase muestran «en mantenimiento», no se puede jugar y no se guardan resultados (`?preview` exceptuado). Sin `?class=` el juego funciona igual que siempre.
+- **Modo clase (hecho; abrir/cerrar lo decide el interruptor del Kit del profe):** si el enlace lleva `?class=` + código de clase (el profesor lo genera en el «Kit del profe»), el resultado de cada nivel se envía al profesor: se guarda en `class_scores` del proyecto central `subscription-48d3c` (una entrada por alumno y por nivel, solo la mejor puntuación). El juego no tiene interruptor propio: todo lo decide el interruptor de mantenimiento del Kit del profe (`portalStatus/center-ba`; sin documento = en mantenimiento, `off:false` = abierto). En mantenimiento, los enlaces de clase muestran «en mantenimiento», no se puede jugar y no se guardan resultados (`?preview` exceptuado). Sin `?class=` el juego funciona igual que siempre.
 - **Reporte de preguntas:** el botón «🚩 Algo raro» (这题怪怪的) en cada pregunta envía el reporte (motivo, nota, imágenes, oración) a `game_reports` del proyecto central `subscription-48d3c` (`game:'ba'`); solo Ben lo ve, en «Problemas reportados» de `stats.html` del sitio de enlaces.
 - **Vista previa al compartir:** `og.jpg` (1200×630) y las etiquetas `og:` del `<head>` (título «把 · oración con 把»).
 - **GA4 (opcional):** escribe tu ID en `GA_ID`. Eventos: `ba_start`, `ba_level_start`, `ba_answer`, `ba_level_end`.
@@ -99,7 +99,7 @@ Las estrellas son solo una medida de progreso: no bloquean nada. Al final hay un
 - 三個關卡一開始就全部開放（沒有解鎖機制）
 - 排行榜已接到 Firebase 專案 `memorma-24dab`（與翻牌記憶、收納小達人共用，匿名登入，集合 `baLeaderboard`，前 10 名）；設定在 `index.html` 的 `FIREBASE_CONFIG`，連不上時只存在該裝置
 - 2026-10-21 起也記錄訪客、開始、玩完（同專案的 `visits`、`plays`，GA 不動）
-- **班級模式（已做好，開不開放由老師管理中心的維修開關決定）**：連結帶 `?class=班級碼`（老師在「老師管理中心」產生）時，每關成績會回傳給老師，存到中央專案 `subscription-48d3c` 的 `class_scores`（每位學生每一關一筆，只留最高分）。遊戲本身沒有自己的開關，全由老師管理中心的維修開關（`portalStatus/center-ba`，沒有設定＝預設維修中、`off:false`＝開放）決定：維修中時老師中心的卡片變淡、班級連結顯示「🔧 維修中」不能玩也不記成績（`?preview` 例外）。沒有 `?class=` 時遊戲跟原來一樣
+- **班級模式（已做好，開不開放由華師工具箱的維修開關決定）**：連結帶 `?class=班級碼`（老師在「華師工具箱」產生）時，每關成績會回傳給老師，存到中央專案 `subscription-48d3c` 的 `class_scores`（每位學生每一關一筆，只留最高分）。遊戲本身沒有自己的開關，全由華師工具箱的維修開關（`portalStatus/center-ba`，沒有設定＝預設維修中、`off:false`＝開放）決定：維修中時華師工具箱的卡片變淡、班級連結顯示「🔧 維修中」不能玩也不記成績（`?preview` 例外）。沒有 `?class=` 時遊戲跟原來一樣
 - **題目回報**：每題有「🚩 這題怪怪的」按鈕，送出（原因、備註、圖、題目句）到中央專案 `subscription-48d3c` 的 `game_reports`（`game:'ba'`）；只有 Ben 在分享區 `stats.html` 的「問題回報」看得到
 - **分享連結預覽**：`og.jpg`（1200×630）加 `<head>` 裡的 og 標籤（標題「把 · oración con 把」）
 - 可選擇填入 `GA_ID` 啟用 GA4
@@ -128,19 +128,19 @@ iPhone 版 Chrome 上，頁面可以捲動時，往下捲之後有時回不到�
 - 驗證方式：另外複製一份遊戲、故意改壞一個地方，測試會出現 FAIL。
 
 ## 自訂句庫模式（`?bank=句庫碼`）
-- 老師在「老師管理中心」的「自訂句庫」挑句子（只存句子編號，在中央專案 `shared_babanks/{句庫碼}`）；連結帶 `?bank=` 時首頁只有名字欄＋一張「開始」卡片（上方顯示句庫名稱），沒有關卡卡片、排行榜、老師入口。
+- 老師在「華師工具箱」的「自訂句庫」挑句子（只存句子編號，在中央專案 `shared_babanks/{句庫碼}`）；連結帶 `?bank=` 時首頁只有名字欄＋一張「開始」卡片（上方顯示句庫名稱），沒有關卡卡片、排行榜、老師入口。
 - 句庫也可以含老師自己寫的句子（`shared_babanks` 的 `custom` 欄，每句 `{tk:['繁|簡|拼音|注音',…],es,en}`，沒有圖）：這類句子只出文字題（看翻譯排卡片／聽句選句子／看翻譯選句子），錯誤選項取自同句庫的其他句子；不出現「這題怪怪的」回報；資料先清掉 < > 等符號才用。
 - 自訂句子可以有圖（訂閱老師加；圖存在 `shared_babimgs/{句庫碼}_{1|2}`，句子的 `im` = 1或2＋圖片代號）：有圖的句子出看圖排卡片／看圖選句子／聽句選圖（句庫要有 ≥3 張圖，否則改文字聽句題）；圖片只收 JPEG 的 data URL，其他一律不用；讀不到就當沒有圖。圖片用 localStorage（`babimg_句庫碼`）記在裝置上，版本＝句庫文件的 `updatedAt`，沒更新就不再下載（省 Firebase 傳出流量）。
-- 句庫可以設定題數與題型比例（`shared_babanks` 的選填 `cfg:{n:10|20|30, mix:'orig'|'even'|'A'|'L'|'P'}`，由訂閱老師在老師中心設定；沒有或亂寫就當 10 題、照原本）。`bankQs()` 出題：句子比題數少時同一句會再出現（盡量換題型）；星星按第一次答對的比例算。
+- 句庫可以設定題數與題型比例（`shared_babanks` 的選填 `cfg:{n:10|20|30, mix:'orig'|'even'|'A'|'L'|'P'}`，由訂閱老師在華師工具箱設定；沒有或亂寫就當 10 題、照原本）。`bankQs()` 出題：句子比題數少時同一句會再出現（盡量換題型）；星星按第一次答對的比例算。
 - 每次從句庫隨機抽 10 題（題型比例照原本），不動原本關卡的星星進度、不寫公開排行榜。句庫裡已不存在的句子編號會略過。
 - 加 `&class=班級碼` 時成績回傳老師，`class_scores` 的 `k` ＝句庫碼；`?preview` 不回傳成績且不受維修影響。維修中、句庫失效、連不上雲端都有提示（同班級模式）。
-- `sentences.json`：老師中心挑句子用的句子清單，由 `tools/make_sentences.py` 從 `index.html` 的 `DATA` 產生；**句子有增減後要重新執行 `python3 tools/make_sentences.py`**，`tests/test_game.py` 會檢查清單有沒有過期。
+- `sentences.json`：華師工具箱挑句子用的句子清單，由 `tools/make_sentences.py` 從 `index.html` 的 `DATA` 產生；**句子有增減後要重新執行 `python3 tools/make_sentences.py`**，`tests/test_game.py` 會檢查清單有沒有過期。
 
-- **逐題紀錄（訂閱老師的句庫班級連結）：** 玩完一回合，`class_scores` 之後再寫一筆 `class_plays`（`{cid,owner,game,h,nick,at,k,score,qs[{s句子文字,t題型A/L/P,f第一次答對0/1,ok最後答對0/1,w選錯的內容[]}]}`，最多 30 題）；包在 try/catch，失敗不影響成績。老師中心用它做「最常答錯的句子」「各學生」與「逐題明細 CSV」。試玩（`preview`）與沒有班級連結時不寫。規則見 game-kit `subscription-48d3c.rules.txt`。
+- **逐題紀錄（訂閱老師的句庫班級連結）：** 玩完一回合，`class_scores` 之後再寫一筆 `class_plays`（`{cid,owner,game,h,nick,at,k,score,qs[{s句子文字,t題型A/L/P,f第一次答對0/1,ok最後答對0/1,w選錯的內容[]}]}`，最多 30 題）；包在 try/catch，失敗不影響成績。華師工具箱用它做「最常答錯的句子」「各學生」與「逐題明細 CSV」。試玩（`preview`）與沒有班級連結時不寫。規則見 game-kit `subscription-48d3c.rules.txt`。
 
-- **sentences-tk.json：** 跟 `sentences.json` 一起由 `tools/make_sentences.py` 產生，每句多了逐詞「繁|簡|拼音|注音」，給老師中心的學習單用；遊戲本身不讀它。遊戲句子有變時要重新執行 `python3 tools/make_sentences.py`（測試會檢查是否過期）。
+- **sentences-tk.json：** 跟 `sentences.json` 一起由 `tools/make_sentences.py` 產生，每句多了逐詞「繁|簡|拼音|注音」，給華師工具箱的學習單用；遊戲本身不讀它。遊戲句子有變時要重新執行 `python3 tools/make_sentences.py`（測試會檢查是否過期）。
 
-- **積木組句（blocks.json）：** 老師中心「積木組句」分頁的選項資料。`tools/make_blocks.py` 產生：中文詞與讀音取自遊戲現有的「放置」句子（GoodTeacher），西英文與「哪些物品能放哪裡」手寫在 `tools/blocks_data.py`，產生時會實際用 `sceneP` 畫過每個組合（畫不出來就失敗）。自訂句子的 `bl:'人物.物品.地點'`（例 `mom.milk.fridge`）讓遊戲現場畫圖，當成有圖的自訂句；壞配方當沒有圖。新增物品／地點要同時改 `blocks_data.py` 並重新執行 `python3 tools/make_blocks.py`（測試會檢查）。只有把，被先不做。
+- **積木組句（blocks.json）：** 華師工具箱「積木組句」分頁的選項資料。`tools/make_blocks.py` 產生：中文詞與讀音取自遊戲現有的「放置」句子（GoodTeacher），西英文與「哪些物品能放哪裡」手寫在 `tools/blocks_data.py`，產生時會實際用 `sceneP` 畫過每個組合（畫不出來就失敗）。自訂句子的 `bl:'人物.物品.地點'`（例 `mom.milk.fridge`）讓遊戲現場畫圖，當成有圖的自訂句；壞配方當沒有圖。新增物品／地點要同時改 `blocks_data.py` 並重新執行 `python3 tools/make_blocks.py`（測試會檢查）。只有把，被先不做。
 
 ## 分享成績按鈕
 - 結果畫面有「分享成績」鈕（0 分不顯示）。
