@@ -3,7 +3,7 @@
 # 用法：python3 tools/make_blocks.py          → 重新產生 blocks.json
 #       python3 tools/make_blocks.py --check  → 只檢查是否過期（過期或有組合畫不出來就回傳 1）
 #       python3 tools/make_blocks.py --sheet 輸出.png  → 另外畫一張抽樣預覽圖
-import os, sys, json, collections, random
+import os, re, sys, json, collections, random
 sys.path.insert(0, os.path.dirname(__file__))
 import blocks_data as D
 from playwright.sync_api import sync_playwright
@@ -33,6 +33,59 @@ def harvest(pg):
     top = lambda m, k: m[k].most_common(1)[0][0]
     return rows, who, ob, pl, vb, top
 
+# 「動作結果」（小明把盤子打破了）的西英文：取遊戲自己的把字句，去掉主詞。
+# ES1＝第一人稱的西文動詞；誰的眼鏡、日記一律寫成 el／the，換人物時才不會男女寫錯。
+ES1 = {'rompió': 'rompí', 'descompuso': 'descompuse', 'dañó': 'dañé', 'ensució': 'ensucié', 'se terminó': 'me terminé',
+       'apagó': 'apagué', 'rasgó': 'rasgué', 'cortó': 'corté', 'arregló': 'arreglé', 'desmenuzó': 'desmenucé', 'hizo': 'hice',
+       'abrió': 'abrí', 'prendió': 'prendí', 'cerró': 'cerré', 'perdió': 'perdí', 'vendió': 'vendí', 'tiró': 'tiré',
+       'se llevó': 'me llevé', 'lavó': 'lavé', 'limpió': 'limpié', 'borró': 'borré', 'partió': 'partí', 'dobló': 'doblé',
+       'ordenó': 'ordené', 'llenó': 'llené', 'secó': 'sequé', 'tendió': 'tendí', 'tapó': 'tapé', 'terminó': 'terminé',
+       'escribió': 'escribí', 'se cortó': 'me corté', 'encontró': 'encontré', 'vació': 'vacié', 'desordenó': 'desordené',
+       'pintó': 'pinté', 'se tiñó': 'me teñí', 'extendió': 'extendí', 'mojó': 'mojé', 'derramó': 'derramé', 'unió': 'uní'}
+PRED = {   # 直接指定：（西文第三人稱, 英文）
+    'brk_phone': ('rompió el celular al dejarlo caer', 'dropped the phone and broke it'),
+    'tear_letter': ('rasgó la carta', 'tore the letter'),
+    'found_wallet': ('encontró la cartera', 'found the wallet'),
+    'hair_short': ('se cortó el pelo muy corto', 'got a very short haircut'),
+}
+
+def predicates(pg):
+    rows = pg.evaluate("""DATA.map(d=>({id:d.id,tk:d.tok.map(t=>t.tc),sp:SPEC[(typeof SRC!=='undefined'&&SRC[d.id])||d.id]||null,es:d.es,en:d.en}))""")
+    by = collections.OrderedDict()
+    for r in rows:
+        sp = r['sp']
+        if sp and sp[0] in ('M', 'D') and '把' in r['tk']:
+            by.setdefault('d_%s_%s' % (sp[1], sp[2]) if sp[0] == 'D' else sp[1].replace(':', '_'), []).append(r)
+    subj_es = {w[0] for w in D.WHO.values() if w[0]} | {'La maestra', 'El maestro', 'El jefe'}
+    subj_en = {w[1] for w in D.WHO.values()} | {'The boss'}
+    def strip(text, subjects):
+        for s in sorted(subjects, key=len, reverse=True):
+            if text.startswith(s + ' '): return text[len(s) + 1:].rstrip('.')
+        return None
+    out = []
+    missing = []
+    for k, rs in by.items():
+        if k in PRED: es, en = PRED[k]
+        else:
+            es = en = None
+            for r in rs:
+                if r['tk'][0] != '我':
+                    es, en = strip(r['es'], subj_es), strip(r['en'], subj_en)
+                    if es and en: break
+            if not es or not en:   # 只有「我」的句子
+                r = rs[0]; first = r['es'].rstrip('.'); en = strip(r['en'], subj_en)
+                back = [(a, b) for a, b in ES1.items() if first.lower().startswith(b.lower() + ' ')]
+                if not back or not en: raise SystemExit('事件 %s 取不出西英文：%s %s' % (k, r['es'], r['en']))
+                es = back[0][0] + first[len(back[0][1]):]
+        es = re.sub(r'\b(sus|mis) ', 'los ', es); es = re.sub(r'\b(su|mi) ', 'el ', es)
+        en = re.sub(r'\b(his|her|my) ', 'the ', en)
+        en = re.sub(r' with (him|her)$', '', en)
+        v = next((a for a in sorted(ES1, key=len, reverse=True) if es.startswith(a + ' ')), None)
+        if not v: missing.append((k, es)); continue
+        out.append({'k': k, 'es': es, 'es1': ES1[v] + es[len(v):], 'en': en})
+    if missing: raise SystemExit('這些事件的西文動詞沒有第一人稱寫法，請補在 ES1：%s' % missing)
+    return out
+
 def build():
     with sync_playwright() as p:
         kw = {}
@@ -59,6 +112,7 @@ def build():
             es, en, places = D.OB[k]; to = {}
             for pk in places.split(): to[pk] = verb_of(k, pk)
             data['ob'].append({'k': k, 'tk': top(ob, k), 'es': es, 'en': en, 'to': to})
+        data['ev'] = predicates(pg)
         # 每個組合都要能畫、畫出來的圖不是空的
         bad = pg.evaluate("""cs=>{const bad=[];cs.forEach(([o,p])=>{try{const r=sceneP(o,p,'me');if(!r||r.length!==2||r[1].length<300)bad.push(o+'.'+p);}catch(e){bad.push(o+'.'+p+':'+e.message);}});return bad;}""", combos())
         who_bad = pg.evaluate("ks=>ks.filter(k=>{try{sceneP('book','table',k);return false;}catch(e){return true;}})", D.WHO_ORDER)

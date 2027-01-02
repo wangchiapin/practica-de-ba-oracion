@@ -1186,7 +1186,15 @@ function custParse(c,i){
  const o={id:'c'+(i+1),lv:0,custom:true,es:cleanS(c.es,200),en:cleanS(c.en,200),tok,im:/^[1-9][a-z0-9]{3,12}$/.test(String(c.im||''))?String(c.im):'',img:''};
  const bl=/^([a-z0-9]{1,12})\.([a-z0-9]{1,12})\.([a-z0-9]{1,12})$/.exec(String(c.bl||''));
  if(bl&&PERS[bl[1]]&&OB[bl[2]]&&PL[bl[3]]){try{const sv=sceneP(bl[2],bl[3],bl[1])[1];o.img='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sv);o.sv=true;o.im='';}catch(e){}}   /* 積木組句：圖由程式現場畫，不存圖片 */
+ const ev=/^([a-z0-9_]{1,24})\.([a-z0-9]{1,12})$/.exec(String(c.bl||''));
+ if(ev&&PERS[ev[2]]){const sp=blkSp(ev[1]);if(sp){try{const sv=(sp[0]==='D'?sceneD(sp[1],sp[2],ev[2]):sceneM(sp[1],ev[2]))[1];o.img='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sv);o.sv=true;o.im='';}catch(e){}}}   /* 動作結果（打破、賣掉…）：事件代號只收遊戲裡真的有的 */
  return o;
+}
+/* 積木組句的事件代號 → 場景（M：打破、弄髒…；D：賣掉、丟掉、拿走）。只認遊戲自己的場景表裡有的，亂填的畫不出來就當沒有圖 */
+let _blkSp=null;
+function blkSp(k){
+ if(!_blkSp){_blkSp={};for(const id in SPEC){const sp=SPEC[id];if(sp&&sp[0]==='M')_blkSp[sp[1].replace(':','_')]=['M',sp[1]];else if(sp&&sp[0]==='D')_blkSp['d_'+sp[1]+'_'+sp[2]]=['D',sp[1],sp[2]];}}
+ return Object.prototype.hasOwnProperty.call(_blkSp,k)?_blkSp[k]:null;
 }
 /* 老師加的圖：存在 shared_babimgs/{句庫碼}_{1～9}（每份最多 10 張，代號前面的數字就是在哪一份）。
    用句庫文件的更新時間當版本，裝置記住圖片（localStorage），沒更新就不再下載，省資料庫流量；讀不到圖就當沒有圖，照出文字題。 */
